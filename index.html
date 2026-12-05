@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>杠杆盈亏计算器 Leverage PnL Calculator</title>
+<style>
+body{font-family:system-ui,-apple-system,sans-serif;max-width:560px;margin:40px auto;padding:0 16px;color:#111}
+h1{font-size:22px} p{color:#666;font-size:14px}
+label{display:block;margin:14px 0 4px;font-weight:600}
+input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;font-size:16px;box-sizing:border-box}
+.result{border:1px solid #ddd;border-radius:12px;padding:16px;margin-top:20px;font-size:18px;line-height:1.8}
+.up{color:#0a7d3b}.down{color:#c0392b}
+</style>
+</head>
+<body>
+<h1>杠杆盈亏计算器</h1>
+<p>算一笔合约单的盈亏、收益率和大概强平价。只是估算，不含手续费和资金费，下单前请以交易所为准。</p>
+<label>方向</label>
+<select id="side"><option value="long">做多 Long</option><option value="short">做空 Short</option></select>
+<label>开仓价</label><input id="entry" type="number" step="any" value="1.65">
+<label>平仓 / 现价</label><input id="exit" type="number" step="any" value="1.70">
+<label>杠杆（倍）</label><input id="lev" type="number" step="any" value="50">
+<label>保证金（USDT）</label><input id="margin" type="number" step="any" value="5">
+<div class="result" id="out"></div>
+<script>
+function calc(){
+  const side=document.getElementById("side").value;
+  const entry=parseFloat(document.getElementById("entry").value);
+  const exit=parseFloat(document.getElementById("exit").value);
+  const lev=parseFloat(document.getElementById("lev").value);
+  const margin=parseFloat(document.getElementById("margin").value);
+  const out=document.getElementById("out");
+  if(!(entry>0&&exit>0&&lev>0&&margin>0)){out.textContent="请把四个数字都填成大于 0 的数。";return;}
+  const move = side==="long" ? (exit-entry)/entry : (entry-exit)/entry;
+  const pnl = move*lev*margin;
+  const roe = move*lev*100;
+  const liq = side==="long" ? entry*(1-1/lev) : entry*(1+1/lev);
+  const cls = pnl>=0?"up":"down";
+  out.innerHTML = `盈亏：<span class="${cls}">${pnl>=0?"+":""}$${pnl.toFixed(2)}</span><br>`+
+  `收益率（相对保证金）：<span class="${cls}">${roe>=0?"+":""}${roe.toFixed(2)}%</span><br>`+
+  `名义价值：$${(margin*lev).toFixed(2)}<br>`+
+  `约强平价（不含维持保证金）：$${liq.toFixed(4)}`;
+}
+["side","entry","exit","lev","margin"].forEach(id=>document.getElementById(id).addEventListener("input",calc));
+calc();
+</script>
+</body>
+</html>
